@@ -1,0 +1,64 @@
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+
+# Private credentials & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Python virtual environments, caches & coverage
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local vector database, model cache & weights
+qdrant_local/
+hf_cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.gguf
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Temporary audio recordings & media artifacts
+tmp_audio/
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+
+# Node / frontend tooling (unused, guarded just in case)
+node_modules/
+
+# Logs & IDE / OS artifacts
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

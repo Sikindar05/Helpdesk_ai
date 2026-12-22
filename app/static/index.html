@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>HelpDesk AI — Intelligent HR &amp; IT Assistant</title>
+  <script>
+    try {
+      if (localStorage.getItem("helpdesk_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (_err) {}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Navigation Bar -->
+    <header class="app-header">
+      <div class="header-left">
+        <a class="brand-lockup" href="/" aria-label="HelpDesk AI home">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor">
+              <path d="M12 1.5Q13 10.8 22.5 12Q13 13.2 12 22.5Q11 13.2 1.5 12Q11 10.8 12 1.5Z"></path>
+              <path d="M19.2 1.8Q19.6 4.4 22.2 4.8Q19.6 5.2 19.2 7.8Q18.8 5.2 16.2 4.8Q18.8 4.4 19.2 1.8Z"></path>
+            </svg>
+          </span>
+          <span class="brand-name">HelpDesk AI</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-org">Northstar Labs</span>
+      </div>
+
+      <div class="header-right">
+        <div id="connection-status" class="status-pill status-checking" title="Backend health status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="connection-text">Checking...</span>
+        </div>
+
+        <button id="new-chat-btn" class="nav-btn hidden" type="button" title="Start a new chat session">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>New chat</span>
+        </button>
+
+        <button id="theme-toggle-btn" class="icon-nav-btn" type="button" title="Toggle dark mode" aria-label="Toggle color theme" aria-pressed="false">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"></path>
+          </svg>
+        </button>
+
+        <div id="user-badge" class="profile-menu-wrap hidden">
+          <button id="profile-btn" class="profile-trigger" type="button" aria-expanded="false" aria-haspopup="menu" aria-controls="profile-dropdown" aria-label="Employee menu">
+            <span class="avatar-wrap">
+              <span id="user-avatar" class="user-avatar" aria-hidden="true">--</span>
+              <span class="avatar-presence" aria-hidden="true"></span>
+            </span>
+            <span id="user-label" class="user-label"></span>
+            <svg class="profile-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 10 5 5 5-5"></path>
+            </svg>
+          </button>
+
+          <div id="profile-dropdown" class="profile-dropdown hidden" role="menu">
+            <div class="profile-meta">
+              <div class="profile-meta-top">
+                <span id="dropdown-emp-name" class="profile-emp-name">Employee</span>
+                <span id="dropdown-emp-id" class="profile-id-chip">---</span>
+              </div>
+              <div id="dropdown-emp-role" class="profile-emp-role">---</div>
+              <div id="dropdown-emp-dept" class="profile-emp-dept"></div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <button id="logout-btn" class="dropdown-logout-btn" type="button" role="menuitem">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <path d="m16 17 5-5-5-5"></path>
+                <path d="M21 12H9"></path>
+              </svg>
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Login View -->
+    <main id="login-view" class="login-view">
+      <div class="login-ambient" aria-hidden="true"></div>
+      <section class="login-card" aria-labelledby="login-heading">
+        <div class="login-brand-row">
+          <span class="login-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+              <path d="M12 1.5Q13 10.8 22.5 12Q13 13.2 12 22.5Q11 13.2 1.5 12Q11 10.8 12 1.5Z"></path>
+              <path d="M19.2 1.8Q19.6 4.4 22.2 4.8Q19.6 5.2 19.2 7.8Q18.8 5.2 16.2 4.8Q18.8 4.4 19.2 1.8Z"></path>
+            </svg>
+          </span>
+          <span class="login-badge">Demo environment</span>
+        </div>
+
+        <p class="login-org-label">Northstar Labs</p>
+        <h1 id="login-heading" class="login-title">Welcome to HelpDesk AI</h1>
+        <p class="login-subtitle">Your intelligent HR &amp; IT support assistant</p>
+
+        <form id="login-form" class="login-form" autocomplete="off">
+          <div class="field-group">
+            <label for="employee-select">Employee account</label>
+            <div class="input-with-icon">
+              <svg class="field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <select id="employee-select" name="employee_id" required>
+                <option value="E101">E101 — Software Engineer (Engineering)</option>
+                <option value="E102">E102 — Data Scientist (Data Science)</option>
+                <option value="E103">E103 — HR Manager (People &amp; Culture)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="passcode-input">Passcode</label>
+            <div class="input-with-icon">
+              <svg class="field-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+              <input
+                id="passcode-input"
+                name="passcode"
+                type="password"
+                placeholder="Enter demo passcode"
+                required
+              />
+              <button
+                id="toggle-passcode-btn"
+                class="field-action-btn"
+                type="button"
+                aria-label="Show passcode"
+                aria-pressed="false"
+                title="Show or hide passcode"
+              >
+                <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg class="eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.94 17.94A10.9 10.9 0 0 1 12 19.5C5.8 19.5 2 12 2 12a21.8 21.8 0 0 1 5.06-6.94"></path>
+                  <path d="M9.9 4.24A10.9 10.9 0 0 1 12 4.5c6.2 0 10 7.5 10 7.5a21.6 21.6 0 0 1-3.16 4.56"></path>
+                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                  <path d="m2 2 20 20"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="error-banner hidden" role="alert"></div>
+
+          <button id="login-submit-btn" class="primary-btn" type="submit">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Sign in</span>
+          </button>
+        </form>
+
+        <details class="demo-creds">
+          <summary>
+            <span>Demo credentials</span>
+            <svg class="summary-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 10 5 5 5-5"></path>
+            </svg>
+          </summary>
+          <div class="demo-creds-list">
+            <div class="demo-cred-row">
+              <span class="demo-cred-role"><code>E101</code> Software Engineer</span>
+              <code class="demo-cred-code">demo-e101</code>
+            </div>
+            <div class="demo-cred-row">
+              <span class="demo-cred-role"><code>E102</code> Data Scientist</span>
+              <code class="demo-cred-code">demo-e102</code>
+            </div>
+            <div class="demo-cred-row">
+              <span class="demo-cred-role"><code>E103</code> HR Manager</span>
+              <code class="demo-cred-code">demo-e103</code>
+            </div>
+          </div>
+        </details>
+
+        <p class="login-privacy">
+          Synthetic demo data only. Each employee can view only their own records.
+        </p>
+      </section>
+    </main>
+
+    <!-- Chat Workspace -->
+    <main id="chat-view" class="chat-view hidden">
+      <!-- Centered Welcome Hero (visible before first message) -->
+      <section id="welcome-screen" class="welcome-screen">
+        <div class="welcome-art" aria-hidden="true">
+          <svg id="welcome-waves" class="welcome-waves" viewBox="0 0 880 150"></svg>
+          <div class="welcome-orb">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor">
+              <path d="M12 1.5Q13 10.8 22.5 12Q13 13.2 12 22.5Q11 13.2 1.5 12Q11 10.8 12 1.5Z"></path>
+              <path d="M19.2 1.8Q19.6 4.4 22.2 4.8Q19.6 5.2 19.2 7.8Q18.8 5.2 16.2 4.8Q18.8 4.4 19.2 1.8Z"></path>
+            </svg>
+          </div>
+        </div>
+        <h1 class="welcome-title">How can I help you today?</h1>
+        <p class="welcome-subtitle">
+          Ask about HR policies, leave balances, IT support and your assigned devices.
+        </p>
+      </section>
+
+      <!-- Scrollable Conversation Thread (visible after first message) -->
+      <section id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Conversation">
+      </section>
+
+      <!-- Unified Composer (centered on welcome, docked at bottom during chat) -->
+      <div class="composer-region">
+        <div class="composer-inner">
+          <form id="chat-form" class="chat-form" novalidate>
+            <textarea
+              id="message-input"
+              rows="1"
+              maxlength="1500"
+              placeholder="Ask HelpDesk AI about HR or IT..."
+              aria-label="Ask HelpDesk AI about HR or IT"
+              autocomplete="off"
+            ></textarea>
+
+            <div class="composer-toolbar">
+              <div class="voice-status-inline">
+                <div id="voice-state" class="voice-state state-ready" role="status" aria-live="polite">
+                  <span class="voice-dot" aria-hidden="true"></span>
+                  <span class="voice-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </span>
+                  <span id="voice-state-text">Ready</span>
+                </div>
+
+                <button id="stop-speaking-btn" class="stop-audio-btn hidden" type="button" aria-label="Stop audio playback">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+                    <rect x="5" y="5" width="14" height="14" rx="2.5"></rect>
+                  </svg>
+                  <span>Stop audio</span>
+                </button>
+              </div>
+
+              <div class="composer-actions">
+                <button id="mic-btn" class="composer-icon-btn" type="button" title="Record voice question" aria-label="Start voice recording">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2.5a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0v-6a3 3 0 0 0-3-3Z"></path>
+                    <path d="M19 10.5v1a7 7 0 0 1-14 0v-1"></path>
+                    <path d="M12 18.5v3"></path>
+                  </svg>
+                </button>
+
+                <button id="stop-record-btn" class="composer-icon-btn composer-record-active hidden" type="button" title="Stop recording and send" aria-label="Stop recording and send">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="6" width="12" height="12" rx="2.5"></rect>
+                  </svg>
+                </button>
+
+                <button id="send-btn" class="send-btn" type="submit" title="Send message" aria-label="Send message" disabled>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19V5"></path>
+                    <path d="m6 11 6-6 6 6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Suggestion Cards (2x2 grid below composer on welcome screen) -->
+      <section id="quick-suggestions" class="quick-suggestions" aria-label="Suggested questions">
+        <div class="suggestions-label">Quick questions</div>
+        <div class="prompt-grid">
+          <button type="button" class="prompt-chip" data-prompt="What is the company's leave policy?" style="--card-tint: var(--tint-indigo); --card-tone: var(--tone-indigo);">
+            <span class="prompt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 6.5Q8 3.5 2.5 5v13.5q5.5-1.5 9.5 1 4-2.5 9.5-1V5q-5.5-1.5-9.5 1.5v13"></path>
+              </svg>
+            </span>
+            <span class="prompt-copy">
+              <span class="prompt-category">HR Policies</span>
+              <span class="prompt-question">What is the company's leave policy?</span>
+            </span>
+            <svg class="prompt-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M8 7h9v9"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="prompt-chip" data-prompt="How do I reset my password?" style="--card-tint: var(--tint-blue); --card-tone: var(--tone-blue);">
+            <span class="prompt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                <path d="M12 14.5v2.5"></path>
+              </svg>
+            </span>
+            <span class="prompt-copy">
+              <span class="prompt-category">IT Support</span>
+              <span class="prompt-question">How do I reset my password?</span>
+            </span>
+            <svg class="prompt-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M8 7h9v9"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="prompt-chip" data-prompt="How many leave days do I have left?" style="--card-tint: var(--tint-emerald); --card-tone: var(--tone-emerald);">
+            <span class="prompt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2.5"></rect>
+                <path d="M8 3v4M16 3v4M3 10h18"></path>
+                <path d="m9 15 2 2 4-4"></path>
+              </svg>
+            </span>
+            <span class="prompt-copy">
+              <span class="prompt-category">Leave Balance</span>
+              <span class="prompt-question">How many leave days do I have left?</span>
+            </span>
+            <svg class="prompt-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M8 7h9v9"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="prompt-chip" data-prompt="How can I request a replacement laptop?" style="--card-tint: var(--tint-amber); --card-tone: var(--tone-amber);">
+            <span class="prompt-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 16V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10"></path>
+                <path d="M2 16h20l-2 4H4l-2-4Z"></path>
+              </svg>
+            </span>
+            <span class="prompt-copy">
+              <span class="prompt-category">Device Management</span>
+              <span class="prompt-question">How can I request a replacement laptop?</span>
+            </span>
+            <svg class="prompt-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M8 7h9v9"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/script.js?v=3"></script>
+</body>
+</html>

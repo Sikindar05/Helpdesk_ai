@@ -1,0 +1,25 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+
+# Python caches & virtual envs
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local storage, git & temp files
+qdrant_local/
+.git/
+tmp_audio/
+*.log
+*.webm
+*.wav
+*.mp3
+*.m4a
+.vscode/
+.idea/

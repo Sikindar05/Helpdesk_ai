@@ -1,0 +1,33 @@
+# ============================================================
+# HelpDesk AI - Python Dependencies (Python 3.11+)
+# No Node.js or frontend build dependencies required.
+#
+# Tip (CPU-only machines): install CPU PyTorch first to save disk/time:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+# ============================================================
+
+# --- Phase 1: Configuration & RAG ---
+pydantic-settings>=2.5.0
+python-dotenv>=1.0.1
+sentence-transformers>=3.0.0
+qdrant-client>=1.12.0
+
+# --- Phase 2: Database & Official Python MCP SDK ---
+# Pinned <2 to satisfy google-adk[mcp] compatibility.
+psycopg[binary]>=3.2.0
+mcp>=1.24,<2
+
+# --- Phase 4: AI Agent Orchestration (Google ADK + Groq via LiteLLM) ---
+google-adk[mcp]>=1.0.0
+litellm>=1.84.0
+
+# --- Phase 5: FastAPI Backend, Voice API & Static Serving ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.12
+httpx>=0.27.0
+
+# --- Phase 7: Testing ---
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
